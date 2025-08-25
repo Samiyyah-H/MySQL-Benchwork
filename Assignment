@@ -1,0 +1,279 @@
+# PART 1
+# step 1: execute student.sql
+
+# step 2: Answer the following questions.
+# Prob 1: List all databases in your system. Write your SQL command.
+show databases;
+# databases: student, company, information_schema, mysql, performance_schema, sys
+
+# use the student database
+use student;
+# Prob 2. Show all the tables in the database `student`.  Write your SQL command.
+show tables;
+
+
+# Prob 3. What is the schema of each relation?  Write your SQL command.
+describe student;
+# Prob 4. How many tuples in each table? Write your SQL command to write your result to a table. 
+#    Name_of_Table 1       Name_of_Table 2       Name_of_Table 3   ....
+#          100                 200                  300            ....
+# You will earn partial credit with your answer even without such a table.
+select COUNT(name) from student; 
+describe absence;
+select COUNT(student_id) from absence;
+describe grade;
+select COUNT(date) from grade;
+describe score;
+select COUNT(student_id) from score;
+
+# Student      Absence       Grade      Score
+#   31            6            6         173
+
+
+# Prob 5. List number of boys and girls.  Use one SQL command for full credit.
+select COUNT(sex) from student where sex = 'F';
+select COUNT(sex) from student where sex = 'M';
+
+# Boys = 16 Girls = 15
+
+# Prob 6. List number of Quizzes that have been given to the class.
+
+select COUNT(category) from grade where category = 'Q';
+
+# Number of Quizzes: 4
+
+
+# Prob 7.  Display numerical statisstics of each quiz and test.  The result must contain
+#          event_id, minimum score, maximum score, score range span, Total score, average
+#          score, number of students who took the quiz or test.
+ describe score;
+ select student_id, event_id, score from score;
+ describe grade;
+ select category, event_id from grade;
+  select max(score), min(score) from score where event_id = 1;
+ select COUNT(score) from score where event_id = 6;
+ select sum(score), avg(score) from score where event_id = 6;
+ #               Quiz1       Quiz2       Quiz3     Quiz4       Test1      Test2
+ #Event ID :       1           2           4         5           3          6
+ #Mini Score:      9           8           7         8           60         62
+ #Max Score:       20          19          20        20          97         100
+ #Score Range:     9-20        8-19        7-20      8-20        60-97      62-100
+ #Total Score:     439         425         379       383         2425       2325
+ #Average:         15.1379     14.1667     14.0370   14.1852     78.2258    80.1724
+ # # of Students:  29       30          27        27          31          29
+ 
+
+
+ 
+# Prob 8. List students' id and their scores for the exam date on 9/16/2012.
+select event_id, category, date from grade;
+    select student_id, score from  score where event_id = 4;
+   #StudentID        Score
+   #2                 7
+   #3                 17
+   #4                 16
+   #5                 20
+   #6                 9
+   #7                 19
+   #8                 12
+   #9                 17
+   #10                12
+   #11                16
+   #12                13
+   #13                8
+   #14                11
+   #15                9
+   #16                20
+   #18                11
+   #19                15
+   #20                17
+   #21                13
+   #22                20
+   #23                13
+   #24                12
+   #25                10
+   #26                15
+   #28                17
+   #30                11
+   #31                19
+
+# Prob. 9.  Instead of student IDs to be displayed in problem 8, student names are listed here.
+ describe student;
+ select name, score from  student as S, score as SS where S.student_id = SS.student_id and event_id = 4;
+ #Student Name    Score
+ # Joseph           7
+ # Kyle            17
+ # Katie           16
+ # Abby            20
+ # Nathan          9
+ # Liesl           19
+ # Ian             12
+ # Colin           17
+ # Peter           12
+ # Michael         16
+ # Thomas          13
+ # Devri           8
+ # Ben             11
+ # Aubrey          9
+ # Rebecca         20
+ # Max             11
+ # Rianne          15
+ # Avery           17
+ # Lauren          13 
+ # Becca           20
+ # Gregory         13
+ # Sarah           12
+ # Robbie          10 
+ # Keaton          15
+ # Teddy           17
+ # Grace           11
+ # Emily           19
+
+ 
+# Prob. 10.  List number of scores for each (event_date, student_sex).
+describe grade;
+select event_id, date from grade;
+describe score;
+select COUNT(score) from score where event_id = 6;
+describe student;
+select COUNT(score) from score as SS, student as S where S.student_id = SS.student_id and event_id = 6 and sex = 'F';
+
+#                 2012-09-03    2012-09-06     2012-09-09     2012-09-16     2012-09-23    2012-10-01
+#Total amount         29            30             31              27             27           29 
+#Males                15            16             16              14             15           15
+#Females              14            14             15              13             12           14
+
+
+# Prob. 11. List each student's ID, name, total score, and number of score being recorded.  
+describe student;
+describe score;
+select S.student_id, name, score, event_id from student as S, score as SS where S.student_id = SS.student_id;
+
+  
+# Prob. 12.  List each student's ID and name along with a count of absences (must be > 0).
+       describe absence;
+       select S.student_id, name from absence as A, student as S where S.student_id = A.student_id;
+       # Student ID     Student Name      Absences
+       #     3               Kyle             1
+       #     5               Abby             1
+       #     10              Peter            2
+       #     17              Will             1
+       #     20              Avery            1
+
+ 
+# Prob. 13. Same as Prob. 12 but all students including who has perfect attendance.
+select student_id, name from student;
+ # StudentID       Student Name      Absences
+#     1               Megan            0
+#     2               Joseph           0
+#     3               Kyle             1
+#     4               Katie            0
+#     5               Abby             1
+#     6               Nathan           0
+#     7               Liesl            0
+#     8               Ian              0
+#     9               Colin            0
+#     10              Peter            2
+#     11              Michael          0
+#     12              Thomas           0
+#     13              Devri            0
+#     14              Ben              0
+#     15              Aubrey           0
+#     16              Rebecca          0
+#     17              Will             1
+#     18              Max              0
+#     19              Rianne           0
+#     20              Avery            1
+#     21              Lauren           0
+#     22              Becca            0
+#     23              Gregory          0
+#     24              Sarah            0
+#     25              Robbie           0
+#     26              Keaton           0
+#     27              Carter           0
+#     28              Teddy            0
+#     29              Gabrielle        0
+#     30              Grace            0
+#     31              Emily            0
+
+# Prob. 14. Please identify students who have perfect attendance.  List their
+#           names, sex, and student_id.
+select * from student;
+# StudentID       Student Name         Sex
+#     1               Megan            F
+#     2               Joseph           M
+#     4               Katie            F
+#     6               Nathan           M
+#     7               Liesl            F
+#     8               Ian              M
+#     9               Colin            M
+#     11              Michael          M
+#     12              Thomas           M
+#     13              Devri            F
+#     14              Ben              M
+#     15              Aubrey           F
+#     16              Rebecca          F
+#     18              Max              M
+#     19              Rianne           F
+#     21              Lauren           F
+#     22              Becca            F
+#     23              Gregory          M
+#     24              Sarah            F
+#     25              Robbie           M
+#     26              Keaton           M
+#     27              Carter           M
+#     28              Teddy            M
+#     29              Gabrielle        F
+#     30              Grace            F
+#     31              Emily            F 
+
+ 
+# Prob. 15.  Each student is renamed to Edward.
+UPDATE student SET name = 'Edward';
+select name from student; 
+
+
+# Prob. 16. Write a SQL command to list students' scores from low to high.
+select score from score order by score asc;
+
+
+# Prob. 17. add one student to the database; student's name is Ronnie; 
+#           retrieve student_id
+describe student;
+insert into STUDENT values('Ronnie', 'M', 32);
+select student_id from student where name = 'Ronnie';
+
+  
+## PART 2
+## step 1: execute UShistLeag.sql
+## step 2: Answer the following questions.
+# Prob. 18. switch to the database containing member and president data.
+use UShistLeag;
+
+# Prob. 19. List the name (first and last name) and DOB of presidents who were born
+#           before James Monroe.
+describe president;
+select * from president;
+select first_name, last_name from president where birth between ('1732-02-22') and ('1751-03-16');
+
+
+# Prob. 20. Remove tuples for presidents born in Virgina.
+set sql_safe_updates = 0;
+#### Your answer here
+describe president;
+select * from president;
+delete from president where state = 'VA'; 
+
+# Prob. 21. Display presidents who have a suffix part.
+select * from president where suffix is not NULL;
+
+# Prob. 22. Add a new member whose name is James Murphy.
+describe member;
+select * from member;
+insert into member values(103, 'Murphy', 'James', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+
+# Prob. 23. Oops, I forgot to set his membership expiration date to
+#           '2015-9-28'
+    UPDATE member SET expiration = '2015-09-28' WHERE member_id = 103;
+    select * from member where last_name = 'Murphy';
+    
