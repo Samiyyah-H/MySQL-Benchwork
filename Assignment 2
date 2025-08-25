@@ -1,0 +1,198 @@
+## PART 1
+# step 1: execute student.sql
+
+# step 2: Answer the following questions.
+# Prob 1: List all databases in your system. Write your SQL command.
+show databases;
+
+# use the student database
+use student;
+
+# Prob 2. Show all the tables in the database `student`.  Write your SQL command.
+show tables;
+
+# Prob 3. What is the schema of each relation?  Write your SQL command.
+describe absence;
+describe grade;
+describe score;
+describe student;
+
+# Prob 4. How many tuples in each table? Write your SQL command to write your result to a table. 
+#    Name_of_Table 1       Name_of_Table 2       Name_of_Table 3   ....
+#          100                 200                  300            ....
+# You will earn partial credit with your answer even without such a table.
+SELECT 
+TABLE_NAME, 
+TABLE_ROWS 
+FROM 
+`information_schema`.`tables` 
+WHERE 
+`table_schema` = 'student';
+
+select count(*) from absence;
+select count(*) from grade;
+select count(*) from score;
+select count(*) from student;
+select * from student where name like "%e";
+
+# Prob 5. List number of boys and girls.  Use one SQL command for full credit.
+select sex, count(*) number from student group by sex;
+
+select
+count(case when sex='M' then 1 end) as male,
+count(case when sex='F' then 1 end) as female,
+count(*) as total
+from student;
+
+# Prob 6. List number of Quizzes that have been given to the class.
+select count(*) from grade where category = 'Q';
+
+select
+count(case when category='Q' then 1 end) as quiz
+from grade;
+
+# Prob 7.  Display numerical statisstics of each quiz and test.  The result must contain
+#          event_id, minimum score, maximum score, score range span, Total score, average
+#          score, number of students who took the quiz or test.
+select event_id, min(score) minimum, max(score) maximum, max(score)-min(score)+1 as span,
+  sum(score) as total, avg(score) as average, count(score) as count
+  from score 
+  group by event_id;
+  
+# Prob 8. List students' id and their scores for the exam date on 9/16/2012.
+select student_id, date, score, category
+  from grade INNER JOIN score
+  on grade.event_id=score.event_id
+  where date='2012-09-16';
+  
+select s.student_id, name, sex from student as s, grade as g, score as c 
+	where s.student_id=c.student_id and c.event_id=g.event_id and date="2012-09-16";
+    
+
+# Prob. 9.  Instead of student IDs to be displayed in problem 8, student names are listed here.
+select s.name, sex, date, score, category
+  from grade INNER JOIN score c INNER JOIN student s
+  on grade.event_id=c.event_id AND c.student_id=s.student_id
+  where date='2012-09-16';
+  
+Select name, score FROM grade, score, student 
+where date = '2012-09-16' and grade.event_id = score.event_id and score.student_id = student.student_id;
+
+use student;
+select student.student_id, name, count(score) as score_count, sum(score) as student_score from student inner join score on student.student_id = score.student_id group by name;
+  
+# Prob. 10.  List number of scores for each (event_date, student_sex).
+select grade.date, student.sex, count(score.score) as count, avg(score.score) average
+  from grade inner join score inner join student
+  on grade.event_id=score.event_id AND score.student_id=student.student_id
+  group by grade.date, student.sex;
+  
+(select sex,date, count(*),avg(score)
+from ((grade as g join score as sc on g.event_id =sc.event_id) join student as st on st.student_id=sc.student_id)
+where sex='M' group by date)
+union
+(select sex,date, count(*),avg(score)
+from ((grade as g join score as sc on g.event_id =sc.event_id) join student as st on st.student_id=sc.student_id)
+where sex='F' group by date);
+
+
+# Prob. 11. List each student's ID, name, total score, and number of score being recorded.  
+select student.student_id, student.name, sum(score.score) as total, count(score.score) n
+  from grade inner join score inner join student
+  on grade.event_id=score.event_id AND score.student_id=student.student_id
+  group by score.student_id
+  order by total;
+
+select sc.student_id as student_id,name, count(*), sum(score) from (score as sc join student as st on sc.student_id=st.student_id)
+where score group by student_id;
+  
+# Prob. 12.  List each student's ID and name along with a count of absences (must be > 0).
+select student.student_id, student.name, count(absence.date) as absences
+  from student inner join absence
+  on student.student_id=absence.student_id
+  group by student.student_id;
+  
+select s.student_id, s.name, count(a.date) as absences
+from student s inner join absence a
+on s.student_id=a.student_id
+group by s.student_id;
+  
+select student.student_id, name, count(*) from student, absence where
+  student.student_id=absence.student_id group by student.student_id;
+        
+# Prob. 13. Same as Prob. 12 but all students including who has perfect attendance.
+select student.student_id, student.name, count(absence.date) as absences
+  from student LEFT JOIN absence
+  on student.student_id=absence.student_id
+  group by student.student_id;
+  
+select st.student_id as student_id,name, count(ab.student_id)
+from (absence as ab right join student as st on st.student_id =ab.student_id)
+group by student_id;
+
+select st.student_id as student_id,name, count(ab.student_id) 
+from (absence as ab right join student as st  on st.student_id =ab.student_id) 
+group by student_id;
+
+# Prob. 14. Please identify students who have perfect attendance.  List their
+#           names, sex, and student_id.
+select * from student 
+  where student_id NOT IN (select student_id from absence);
+  
+# Prob. 15.  Each student is renamed to Edward.
+set sql_safe_updates = 0;
+update student set name='Edward';
+
+#Q. Write a SQL command to list students' scores from low to high.
+select name, score from student as S, score as C where S.student_id=C.student_id order by score;
+
+Select * from score order by score ASC;
+
+select * from grade;
+select * from student;
+
+#Q. add one tuple; retrieve student_id
+insert into student(name) values("Ronnie");
+SELECT student_id AS LastID FROM student WHERE student_id = @@Identity; 
+update student set sex='M' where student_id=@@Identity;
+update student 
+  set sex='M'
+  where name='Ronnie'
+  order by student_id desc
+  limit 1;
+
+delete from student where name='Ronnie';
+select * from student;
+INSERT INTO student VALUES ('Ronnie',' ',NULL);
+
+  
+## PART 2
+## step 1: execute UShistLeag.sql
+## step 2: Answer the following questions.
+# Prob. 16. switch to the database containing member and president data.
+use UShistLeag;
+
+# Prob. 17. List the name (first and last name) and DOB of presidents who were born
+#           before James Monroe.
+select last_name, first_name, birth from president
+where birth < (select birth from president
+               where last_name='Monroe' AND first_name='James');
+
+# Prob. 18. Remove tuples for presidents born in Virgina.
+set sql_safe_updates = 0;
+#### Your answer here
+delete from president where state='VA';
+set sql_safe_updates = 1;
+
+# Prob. 19. Display presidents who have a suffix part.
+select last_name, first_name, suffix
+  from president where suffix IS NOT NULL;
+
+# Prob. 20. Add a new member whose name is James Murphy.
+insert into member (last_name, first_name) values ('Murphy','James');
+
+# Prob. 21. Oops, I forgot to set his membership expiration date to
+#           '2015-9-28'
+set sql_safe_updates = 0;
+update member set expiration='2015-9-18'
+	where last_name='Murphy' AND first_name='James';
